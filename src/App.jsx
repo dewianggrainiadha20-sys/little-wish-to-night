@@ -1,26 +1,181 @@
-import React,{useEffect,useRef,useState} from 'react';import * as THREE from 'three';
-const missions=['Cari tepung, telur, susu, dan stroberi di pasar','Jelajahi jalan gunung dan lewati batu-batu','Racik kue di meja puncak','Temui Pak Ranu untuk menerima lentera cahaya ajaib','Kembali ke kue dan nyalakan lilin','Sambut warga desa yang datang ke puncak','Temui Pak Ranu untuk menerima surat'];
-function App(){const host=useRef(null),[started,S]=useState(false),[step,Q]=useState(0),[items,I]=useState([]),[near,N]=useState(''),[toast,T]=useState(''),[letter,L]=useState(false),[help,H]=useState(false),stepRef=useRef(0);useEffect(()=>{stepRef.current=step},[step]);
-useEffect(()=>{if(!host.current)return;const root=host.current,scene=new THREE.Scene();scene.background=new THREE.Color('#111a35');scene.fog=new THREE.FogExp2('#111a35',.018);const camera=new THREE.PerspectiveCamera(62,1,.1,150),renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;root.appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xaac2ff,0x29352d,1.6));const moon=new THREE.DirectionalLight(0xc4d3ff,2);moon.position.set(-10,20,10);moon.castShadow=true;scene.add(moon);
-const mat=(c,extra={})=>new THREE.MeshStandardMaterial({color:c,roughness:.82,...extra});function cube(x,y,z,a,b,c,color){const m=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}function ball(x,y,z,a,b,c,color,extra={}){const m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat(color,extra));m.position.set(x,y,z);m.scale.set(a,b,c);m.castShadow=true;scene.add(m);return m}function label(txt,x,y,z){const can=document.createElement('canvas');can.width=512;can.height=128;const ctx=can.getContext('2d');ctx.fillStyle='#17213cdd';ctx.beginPath();ctx.roundRect(5,8,502,112,24);ctx.fill();ctx.fillStyle='#ffe4b2';ctx.font='bold 48px Nunito';ctx.textAlign='center';ctx.fillText(txt,256,78);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(can),transparent:true,depthWrite:false}));sp.position.set(x,y,z);sp.scale.set(3.5,.9,1);scene.add(sp);return sp}
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),mat('#30443e'));ground.rotation.x=-Math.PI/2;ground.position.y=-.1;ground.receiveShadow=true;scene.add(ground);
-// Village buildings and warm market stalls
-for(let i=0;i<6;i++){let x=(i%2?1:-1)*(7+(i%3)*2),z=10-Math.floor(i/2)*5;cube(x,1,z,3,2,2.8,i%2?'#85645c':'#716078');const roof=new THREE.Mesh(new THREE.ConeGeometry(2.25,1.4,4),mat('#493c58'));roof.position.set(x,2.7,z);roof.rotation.y=Math.PI/4;scene.add(roof);cube(x,2.05,z+1.45,.7,1.2,.1,'#49343a')}
-const lamps=[];function lantern(x,y,z){const l=new THREE.PointLight('#ffbd68',1.8,7);l.position.set(x,y,z);scene.add(l);ball(x,y,z,.15,.2,.15,'#ffc66d',{emissive:'#ff9b34',emissiveIntensity:1.4});cube(x,y+.25,z,.35,.07,.35,'#51404d');lamps.push(l)}for(let i=0;i<13;i++)lantern(-9+i*1.5,4.2,2+Math.sin(i*.6)*.5);
-for(let i=0;i<3;i++){let x=-6+i*6;cube(x,1,4,3.5,2,2.3,'#755767');cube(x,2.2,4,4,.2,2.8,'#b87869');for(let j=0;j<3;j++)ball(x-1+j,2.45,3.5,.13,.13,.13,['#ffd37a','#ee8792','#9ed7c1'][j],{emissive:'#ffb54d',emissiveIntensity:1})}
-const height=z=>Math.max(0,Math.min(4.7,(-z-1)*.23));for(let i=0;i<15;i++){let z=-1-i*1.55,y=height(z),x=Math.sin(i*.65)*1.5;cube(x,y,z,2.8,.25,1,'#89868d');if(i%3===0){ball(x+4,y+1,z,1.1,1.8,1,'#29483c');cube(x+4,y+.5,z,.25,1,.25,'#654c3c')}}cube(0,.2,-5,4,.25,2,'#9a7658');for(let x=-1.6;x<=1.6;x+=.5)cube(x,.5,-5,.1,.6,.1,'#674b3b');
-const summit=height(-22),platform=new THREE.Mesh(new THREE.CylinderGeometry(7,8,1,9),mat('#59645d'));platform.position.set(0,summit-.2,-22);scene.add(platform);cube(0,summit+.4,-22,5,.35,3,'#987e65');const cake=ball(0,summit+.9,-22,.95,.4,.95,'#ffd5dc');const candles=[];for(let i=0;i<5;i++){const c=cube((i-2)*.32,summit+1.35,-22,.07,.35,.07,'#fff0bd');c.visible=false;candles.push(c)}
-function person(x,y,z,color,scale=1){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale);scene.add(g);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.55,4,8),mat(color));body.position.y=.75;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.26,16,12),mat('#d9a17e'));head.position.y=1.4;g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.27,12,8,0,6.28,0,1.7),mat('#342a34'));hair.position.y=1.5;g.add(hair);return g}
-const player=person(0,0,10,'#6f9fc4',.9);const vendors=[{id:'flour',name:'Tepung',mesh:ball(-5,.45,7,.28,.28,.28,'#ead5a6')},{id:'egg',name:'Telur',mesh:ball(0,.45,6,.28,.3,.28,'#ffe6b5')},{id:'milk',name:'Susu',mesh:ball(5,.45,7,.28,.32,.28,'#e5f0ff')},{id:'berry',name:'Stroberi',mesh:ball(2,.45,2,.28,.28,.28,'#e85d75')}];vendors.forEach(v=>label(v.name,v.mesh.position.x,1,v.mesh.position.z));const old=person(4,height(-19),-19,'#78947b',1.1);label('Pak Ranu',4, height(-19)+2.2,-19);const villagers=[];for(let i=0;i<5;i++)villagers.push(person(-2+i, summit+.4,-26-i*.6,['#d28a77','#799bb2','#c2a56e','#8c79a6','#75a28b'][i],.9));const crystal=ball(4,height(-19)+1.8,-19,.2,.35,.2,'#9cecff',{emissive:'#43cfff',emissiveIntensity:2});const crystalLabel=label('Cahaya ajaib',4,height(-19)+2.5,-19);const letterObj=ball(4,height(-19)+.6,-19,.25,.14,.08,'#f1d8a0');letterObj.visible=false;
-const fireflies=[];for(let i=0;i<45;i++)fireflies.push(ball((Math.random()-.5)*30,Math.random()*4,-Math.random()*30,.04,.04,.04,'#ffd36e',{emissive:'#ffb52e',emissiveIntensity:2}));
-const keys={};let raf,clock=new THREE.Clock(),vel=0,party=false,partyT=0;const down=e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyE')interact()};const up=e=>keys[e.code]=false;function interact(){let p=player.position;let near=null,d=2.3;for(const v of vendors){if(v.mesh.visible){let dd=Math.hypot(p.x-v.mesh.position.x,p.z-v.mesh.position.z);if(dd<d){near=v;d=dd}}}let oldD=Math.hypot(p.x-4,p.z+19);if(oldD<2.6){near={id:stepRef.current===3?'crystal':stepRef.current===6?'letter':'old',name:'Pak Ranu'}}let cakeD=Math.hypot(p.x,p.z+22);if(cakeD<2.8&&(stepRef.current===2||stepRef.current===4))near={id:'cake',name:'Meja kue'};if(!near)return;
-if(near.id==='cake'&&stepRef.current===2){Q(3);T('Kue berhasil diracik! Sekarang cari Pak Ranu.')}else if(near.id==='cake'&&stepRef.current===4){candles.forEach(c=>c.visible=true);Q(5);T('Cahaya ajaib menyalakan lilin! Warga desa sedang menuju puncak...')}
-else if(near.id==='crystal'&&stepRef.current===3){crystal.visible=false;crystalLabel.visible=false;Q(4);T('Pak Ranu memberikan lentera cahaya ajaib!')}
-else if(near.id==='letter'&&stepRef.current>=6){letterObj.visible=true;L(true)}
-else if(vendors.some(v=>v.id===near.id)&&stepRef.current===0){const v=vendors.find(v=>v.id===near.id);v.mesh.visible=false;I(old=>{let next=[...old,near.id];if(next.length===4){Q(1);T('Semua bahan terkumpul! Saatnya naik ke gunung.')}else T(near.name+' ditemukan!');return next})}}
-window.addEventListener('keydown',down);window.addEventListener('keyup',up);const resize=()=>{const r=root.getBoundingClientRect();camera.aspect=r.width/r.height;camera.updateProjectionMatrix();renderer.setSize(r.width,r.height)};resize();window.addEventListener('resize',resize);
-function loop(){const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),moving=f||s;const speed=keys.ShiftLeft?7:4.5;const dir=new THREE.Vector3(s,0,-f);if(dir.lengthSq()){dir.normalize();player.position.x+=dir.x*speed*dt;player.position.z+=dir.z*speed*dt;player.rotation.y=Math.atan2(dir.x,dir.z)}if(keys.Space&&player.position.y<=height(player.position.z)+.05)vel=6;vel-=16*dt;player.position.y+=vel*dt;if(player.position.y<height(player.position.z)){player.position.y=height(player.position.z);vel=0}player.position.x=THREE.MathUtils.clamp(player.position.x,-13,13);player.position.z=THREE.MathUtils.clamp(player.position.z,-29,14);const target=new THREE.Vector3(player.position.x,player.position.y+4.2,player.position.z+7.5);camera.position.lerp(target,.09);camera.lookAt(player.position.x,player.position.y+1,player.position.z-2);lamps.forEach((l,i)=>l.intensity=1.5+Math.sin(t*2+i)*.2);fireflies.forEach((b,i)=>{b.position.y+=Math.sin(t*2+i)*.001});if(stepRef.current===1&&player.position.z<-12){Q(2);T('Kamu berhasil mencapai puncak. Racik kuenya!')}if(stepRef.current===5&&!party){party=true;partyT=t;T('Kejutan! Semua warga datang merayakan!')}if(party){villagers.forEach((v,i)=>{v.position.z=THREE.MathUtils.lerp(v.position.z,-24,dt*.35);v.position.x=THREE.MathUtils.lerp(v.position.x,(i-2)*1.3,dt*.35)});if(t-partyT>5)Q(6)}const candidates=[...vendors.filter(v=>v.mesh.visible).map(v=>({name:v.name,pos:v.mesh.position})),{name:'Pak Ranu',pos:old.position},{name:'Meja kue',pos:new THREE.Vector3(0,summit,-22)}];let found='';for(const c of candidates)if(Math.hypot(player.position.x-c.pos.x,player.position.z-c.pos.z)<2.3){found=c.name;break}N(found);renderer.render(scene,camera);raf=requestAnimationFrame(loop)}loop();
-return()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('resize',resize);renderer.dispose();root.removeChild(renderer.domElement)}},[]);
-useEffect(()=>{if(toast){const id=setTimeout(()=>T(''),3000);return()=>clearTimeout(id)}},[toast]);
-return <main className="shell"><div className="world" ref={host}/>{!started&&<section className="intro"><div className="moon">☾</div><small>A LITTLE WISH TONIGHT</small><h1>One little adventure,<br/><em>one big surprise.</em></h1><p>Di desa kecil yang diterangi lentera, ada kejutan ulang tahun yang sedang disiapkan khusus untukmu.</p><button onClick={()=>S(true)}>Mulai petualangan ↗</button><small className="note">WASD bergerak · E interaksi · SPACE lompat · SHIFT berlari</small></section>}{started&&<><header>✦ A Little Wish Tonight <button className="help" onClick={()=>H(!help)}>?</button></header><aside><small>PETUALANGAN {Math.min(step+1,7)} / 7</small><h2>{missions[Math.min(step,6)]}</h2><div className="bar"><i style={{width:(step/6*100)+'%'}}/></div><div className="items">{['Tepung','Telur','Susu','Stroberi'].map((x,i)=><span className={items.length>i?'found':''} key={x}>{items.length>i?'✓':'○'} {x}</span>)}</div></aside><footer><span>WASD bergerak</span><span>SPACE lompat</span><span>E interaksi</span><span>SHIFT lari</span></footer>{near&&<div className="hint"><b>E</b> Interaksi: {near}</div>}{toast&&<div className="toast">{toast}</div>}{help&&<div className="helpbox"><button onClick={()=>H(false)}>×</button><h3>Petunjuk</h3><p>Jelajahi pasar dan dekati bahan kue. Tekan E untuk mengambil. Setelah semua terkumpul, ikuti jalan batu menuju puncak. Lompat dengan SPACE.</p></div>}{step>=5&&<div className="birthday">✦ HAPPY BIRTHDAY ✦</div>}{letter&&<div className="letter"><article><div>✉</div><small>SURAT KECIL UNTUKMU</small><h2>Happy Birthday!</h2><p>Semoga di usia barumu, kamu selalu punya keberanian mencoba hal baru, hati yang tenang saat menghadapi hari sulit, dan orang-orang baik yang menemani perjalananmu.</p><p>Jangan buru-buru menjadi sempurna. Setiap langkah kecilmu tetap berarti. Terus tumbuh, terus bermimpi, dan nikmati perjalananmu sendiri.</p><p className="sign">Dengan banyak doa baik,<br/><b>Seseorang yang peduli padamu ♡</b></p><button onClick={()=>L(false)}>Simpan harapan ini ✦</button></article></div>}</>}</main>}
-export default App;
+import React, { useEffect, useMemo, useState } from "react";
+
+const INGREDIENTS = [
+  { id: "flour", name: "Tepung", icon: "🌾", x: 18, y: 65, vendor: "Bu Sari" },
+  { id: "egg", name: "Telur", icon: "🥚", x: 39, y: 72, vendor: "Pak Bimo" },
+  { id: "milk", name: "Susu", icon: "🥛", x: 63, y: 65, vendor: "Mbak Lila" },
+  { id: "berry", name: "Stroberi", icon: "🍓", x: 82, y: 75, vendor: "Kak Nara" },
+];
+const MISSIONS = [
+  "Cari semua bahan kue di pasar malam",
+  "Ikuti jalan setapak menuju puncak",
+  "Racik kue ulang tahunmu",
+  "Temui Pak Ranu dan minta bantuan",
+  "Nyalakan lilin di atas kue",
+  "Sambut warga desa di puncak",
+  "Baca surat kecil dari Pak Ranu",
+];
+const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+
+export default function App() {
+  const [started, setStarted] = useState(false);
+  const [zone, setZone] = useState("market");
+  const [player, setPlayer] = useState({ x: 50, y: 77, face: 1 });
+  const [step, setStep] = useState(0);
+  const [items, setItems] = useState([]);
+  const [dialogue, setDialogue] = useState(null);
+  const [toast, setToast] = useState("");
+  const [mix, setMix] = useState([]);
+  const [letter, setLetter] = useState(false);
+  const [celebration, setCelebration] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
+
+  const objects = useMemo(() => {
+    if (zone === "market") return INGREDIENTS.filter((i) => !items.includes(i.id)).map((i) => ({ ...i, type: "ingredient" }));
+    if (zone === "mountain") return [{ id: "trail", name: "Jalan setapak", icon: "🪨", x: 51, y: 44, type: "trail" }];
+    if (zone === "summit") return [
+      ...(step === 2 ? [{ id: "cake", name: "Meja kue", icon: "🎂", x: 50, y: 59, type: "cake" }] : []),
+      ...(step === 3 ? [{ id: "ranu", name: "Pak Ranu", icon: "🧓", x: 75, y: 57, type: "ranu" }] : []),
+      ...(step === 4 ? [{ id: "cake", name: "Kue ulang tahun", icon: "🎂", x: 50, y: 59, type: "light" }] : []),
+      ...(step >= 5 ? [{ id: "villagers", name: "Warga desa", icon: "🎉", x: 50, y: 42, type: "villagers" }] : []),
+      ...(step === 6 ? [{ id: "letter", name: "Surat dari Pak Ranu", icon: "✉️", x: 75, y: 57, type: "letter" }] : []),
+    ];
+    return [];
+  }, [zone, items, step]);
+
+  const notify = (message) => {
+    setToast(message);
+    window.setTimeout(() => setToast(""), 2600);
+  };
+
+  const openDialogue = (name, text, choices = []) => setDialogue({ name, text, choices });
+
+  const move = (dx, dy) => {
+    if (!started || dialogue || letter || celebration) return;
+    setPlayer((p) => {
+      const next = { x: clamp(p.x + dx, 5, 95), y: clamp(p.y + dy, 30, 88), face: dx === 0 ? p.face : dx > 0 ? 1 : -1 };
+      if (zone === "market" && next.y < 35) {
+        if (items.length === 4) {
+          setZone("mountain");
+          setPlayer({ x: 50, y: 80, face: 1 });
+          setStep(1);
+          notify("Semua bahan sudah terkumpul. Jalan menuju gunung terbuka!");
+        } else {
+          notify("Cari dulu semua bahan kue di pasar, ya!");
+          return p;
+        }
+      }
+      if (zone === "mountain" && next.y < 37) {
+        setZone("summit");
+        setPlayer({ x: 50, y: 79, face: 1 });
+        setStep(2);
+        notify("Kamu sampai di puncak! Saatnya meracik kue.");
+      }
+      if (zone === "summit" && next.y > 90) {
+        setZone("mountain");
+        setPlayer({ x: 50, y: 34, face: -1 });
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    const onKey = (e) => {
+      const map = { ArrowUp: [0, -3], KeyW: [0, -3], ArrowDown: [0, 3], KeyS: [0, 3], ArrowLeft: [-3, 0], KeyA: [-3, 0], ArrowRight: [3, 0], KeyD: [3, 0] };
+      if (map[e.code]) { e.preventDefault(); move(...map[e.code]); }
+      if (e.code === "KeyE" || e.code === "Enter") interact();
+      if (e.code === "Escape") { setDialogue(null); setShowHelp(false); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const interact = (object) => {
+    if (!started) return;
+    const target = object || objects.find((o) => Math.hypot(player.x - o.x, player.y - o.y) < 13);
+    if (!target) { notify("Dekati karakter atau benda yang ingin kamu ajak berinteraksi."); return; }
+    if (target.type === "ingredient") {
+      const data = INGREDIENTS.find((i) => i.id === target.id);
+      openDialogue(data.vendor, `Hai! Kamu sedang menyiapkan sesuatu yang spesial, ya? Ini ${data.name.toLowerCase()} yang kamu cari. Ambil, semoga kuenya enak!`, [
+        { label: `Ambil ${data.name}`, action: () => { setItems((old) => [...old, data.id]); setDialogue(null); notify(`${data.name} berhasil didapatkan!`); if (items.length === 3) notify("Lengkap! Semua bahan kue sudah terkumpul."); } },
+        { label: "Nanti dulu", action: () => setDialogue(null) },
+      ]);
+    } else if (target.type === "cake") {
+      openDialogue("Meja Peracik", "Semua bahan sudah siap. Susun bahan-bahan ini untuk membuat kue ulang tahun!", [{ label: "Mulai meracik", action: () => { setDialogue(null); setMix([]); } }]);
+      setMix(["open"]);
+    } else if (target.type === "light") {
+      openDialogue("Kue Ulang Tahun", "Kuenya sudah siap! Sekarang gunakan cahaya dari Pak Ranu untuk menyalakan lilin.", [{ label: "Nyalakan lilin ✨", action: () => { setDialogue(null); setStep(5); setCelebration(true); } }]);
+    } else if (target.type === "ranu") {
+      openDialogue("Pak Ranu", "Wah, kuenya cantik sekali! Ini kotak korek untuk menyalakan lilinnya. Sebuah harapan akan terasa lebih indah saat dirayakan bersama.", [{ label: "Terima kotak korek", action: () => { setDialogue(null); setStep(4); notify("Kotak korek diterima. Kembali ke meja kue!"); } }]);
+    } else if (target.type === "villagers") {
+      openDialogue("Warga Desa", "Kejutan! Kami semua datang untuk merayakan hari istimewamu. Selamat ulang tahun!", [{ label: "Terima kasih!", action: () => { setDialogue(null); setStep(6); } }]);
+    } else if (target.type === "letter") {
+      setDialogue(null); setLetter(true); setStep(7);
+    } else if (target.type === "trail") {
+      notify("Terus ikuti jalan batu sampai ke puncak gunung.");
+    }
+  };
+
+  const finishMix = () => {
+    if (mix.length < 4) { notify("Masukkan semua bahan terlebih dahulu!"); return; }
+    setMix([]);
+    setStep(3);
+    notify("Kue berhasil dibuat! Cari Pak Ranu di dekat pohon besar.");
+  };
+
+  const closeCelebration = () => { setCelebration(false); setStep(6); notify("Perayaan dimulai! Ada seseorang yang ingin memberikan surat untukmu."); };
+
+  const renderScene = () => (
+    <div className={`scene ${zone}`}>
+      <div className="sky"><div className="moon"/><div className="stars">{Array.from({ length: 32 }, (_, i) => <i key={i} style={{ left: ((i * 37) % 97) + "%", top: ((i * 19) % 55) + "%", animationDelay: (i % 5) + "s" }}/>)}</div></div>
+      <div className="far-hills"/><div className="near-hills"/>
+      {zone === "market" && <>
+        <div className="market-sign">PASAR MALAM <span>✦</span></div>
+        <div className="stall stall-one"><b>Bu Sari</b><span>🌾 🥖</span></div>
+        <div className="stall stall-two"><b>Pak Bimo</b><span>🥚 🧺</span></div>
+        <div className="stall stall-three"><b>Mbak Lila</b><span>🥛 🍶</span></div>
+        <div className="stall stall-four"><b>Kak Nara</b><span>🍓 🍒</span></div>
+        <div className="path market-path"/>
+      </>}
+      {zone === "mountain" && <>
+        <div className="mountain-peak"/><div className="mountain-path"><i/><i/><i/><i/><i/></div>
+        <div className="pine pine-a">♠</div><div className="pine pine-b">♠</div><div className="signpost">PUNCAK →</div>
+      </>}
+      {zone === "summit" && <>
+        <div className="summit-ground"/><div className="summit-tree">🌳</div><div className="picnic-lights">✦ ───── ✦ ───── ✦</div>
+        {step >= 5 && <div className="villager-row"><span>🧑🏻</span><span>👩🏽</span><span>🧔🏻</span><span>👧🏼</span><span>👵🏻</span></div>}
+        {step >= 2 && <div className="cake-table"><div className="cake-emoji">🎂</div><small>{step >= 4 ? "SELAMAT ULANG TAHUN!" : "MEJA PERACIK KUE"}</small></div>}
+      </>}
+      {objects.map((o) => <button key={o.id} className={`world-object ${o.type}`} style={{ left: o.x + "%", top: o.y + "%" }} onClick={() => interact(o)}><span>{o.icon}</span><small>{o.name}</small></button>)}
+      <div className="player-character" style={{ left: player.x + "%", top: player.y + "%", transform: `translate(-50%,-75%) scaleX(${player.face})` }}>
+        <span className="player-shadow"/><span className="player-body">🧑🏻‍🦱</span><small>KAMU</small>
+      </div>
+      {zone !== "market" && <div className="zone-label">{zone === "mountain" ? "JALAN MENUJU PUNCAK" : "PUNCAK HARAPAN"}</div>}
+      {zone === "market" && <div className="exit-label">↑ JALAN KE GUNUNG</div>}
+    </div>
+  );
+
+  return <main className="game-shell">
+    {!started ? <section className="title-screen">
+      <div className="title-stars">✦　·　✧　·　✦</div><div className="title-moon">☾</div>
+      <p className="eyebrow">A LITTLE WISH TONIGHT PRESENTS</p>
+      <h1>A Little Wish<br/><em>Tonight</em></h1>
+      <p className="intro-copy">Ada sebuah kejutan kecil yang menunggumu di puncak gunung. Mau ikut menyiapkannya?</p>
+      <button className="primary-btn" onClick={() => setStarted(true)}>Mulai Petualangan <span>→</span></button>
+      <p className="tiny-note">Petualangan kecil penuh cerita dan kejutan.</p>
+    </section> : <>
+      <header className="topbar"><div className="brand">✦ A LITTLE WISH TONIGHT</div><div className="top-actions"><button onClick={() => setShowHelp(!showHelp)}>Petunjuk ?</button><button onClick={() => {setStarted(false);setZone("market");setStep(0);setItems([]);setPlayer({x:50,y:77,face:1});}}>Ulangi ↻</button></div></header>
+      <section className="game-layout">
+        <aside className="mission-card"><small>JURNAL PETUALANGAN</small><h2>{MISSIONS[Math.min(step, 6)]}</h2><div className="progress-track"><i style={{ width: (Math.min(step, 7) / 7 * 100) + "%" }}/></div><div className="inventory">{INGREDIENTS.map((it) => <span key={it.id} className={items.includes(it.id) ? "collected" : ""}>{items.includes(it.id) ? "✓" : "○"} {it.name}</span>)}</div></aside>
+        <section className="play-area">{renderScene()}<div className="scene-tip">{zone === "market" ? "Dekati penjual dan tekan E untuk berbicara" : zone === "mountain" ? "Terus berjalan ke arah atas untuk mencapai puncak" : "Jelajahi puncak dan temui karakter di sekitarmu"}</div></section>
+      </section>
+      <nav className="controls"><div className="dpad"><button onClick={() => move(0,-4)}>▲</button><div><button onClick={() => move(-4,0)}>◀</button><button onClick={() => move(0,4)}>▼</button><button onClick={() => move(4,0)}>▶</button></div></div><div className="keyboard-hint">GERAK: WASD / TOMBOL PANAH <span>INTERAKSI: E</span></div><button className="interact-btn" onClick={() => interact()}>E · INTERAKSI</button></nav>
+      {toast && <div className="toast">{toast}</div>}
+      {showHelp && <div className="modal-backdrop"><article className="help-modal"><button className="close" onClick={() => setShowHelp(false)}>×</button><small>PETUNJUK BERMAIN</small><h2>Jelajahi dan temukan kejutan</h2><p>Gunakan tombol WASD atau panah untuk berjalan. Dekati penjual, benda, atau karakter lalu tekan E untuk berinteraksi. Di HP, gunakan tombol arah di bawah layar.</p><button className="primary-btn" onClick={() => setShowHelp(false)}>Mengerti</button></article></div>}
+      {dialogue && <div className="modal-backdrop"><article className="dialogue-box"><div className="dialogue-avatar">{dialogue.name === "Pak Ranu" ? "🧓🏻" : dialogue.name === "Meja Peracik" ? "👩🏻‍🍳" : "🧑🏻"}</div><small>SEDANG BERBICARA</small><h2>{dialogue.name}</h2><p>{dialogue.text}</p><div className="dialogue-choices">{dialogue.choices.map((c, i) => <button key={i} onClick={c.action}>{c.label}</button>)}</div></article></div>}
+      {mix.length > 0 && <div className="modal-backdrop"><article className="mix-modal"><small>MINI GAME · DAPUR KECIL</small><h2>Racik kue ulang tahun</h2><p>Masukkan empat bahan ke dalam mangkuk. Pilih semuanya untuk menyelesaikan resep.</p><div className="mix-bowl">🥣</div><div className="mix-ingredients">{INGREDIENTS.map((it) => <button key={it.id} className={mix.includes(it.id) ? "selected" : ""} onClick={() => setMix((old) => old.includes(it.id) ? old : [...old, it.id])}>{it.icon}<small>{it.name}</small>{mix.includes(it.id) && "✓"}</button>)}</div><div className="mix-count">{mix.filter(x => x !== "open").length} / 4 bahan dimasukkan</div><button className="primary-btn" disabled={mix.filter(x => x !== "open").length !== 4} onClick={finishMix}>Selesaikan kue ✦</button></article></div>}
+      {celebration && <div className="celebration-screen"><div className="fireworks">✦　✧　✦　✧　✦</div><div className="big-cake">🎂</div><p>SEMUA WARGA DATANG!</p><h2>HAPPY BIRTHDAY!</h2><p>Hari ini, semua harapan baik berkumpul untukmu.</p><button className="primary-btn" onClick={closeCelebration}>Lanjutkan ✦</button></div>}
+      {letter && <div className="modal-backdrop"><article className="letter-card"><div className="letter-stamp">✉</div><small>SURAT KECIL UNTUKMU</small><h2>Happy Birthday!</h2><p>Semoga di usia barumu, selalu ada keberanian untuk mencoba hal baru, ketenangan saat menghadapi hari yang sulit, dan orang-orang baik yang menemani perjalananmu.</p><p>Jangan terburu-buru menjadi sempurna. Setiap langkah kecil tetap berarti. Terus tumbuh, terus bermimpi, dan nikmati perjalananmu sendiri.</p><p className="signature">Dengan banyak doa baik,<br/><b>Pak Ranu & warga desa ♡</b></p><button className="primary-btn" onClick={() => setLetter(false)}>Simpan harapan ini ✦</button></article></div>}
+    </>}
+  </main>;
+}
